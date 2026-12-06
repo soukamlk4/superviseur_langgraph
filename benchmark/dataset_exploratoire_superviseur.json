@@ -1,0 +1,31 @@
+{
+  "description": "Dataset exploratoire synthétique — événements étudiants simulés pour tester le routage du Superviseur SKoolution entre les agents (Analyste, Conseiller, Tuteur, Concepteur, Évaluateur, Diagnostiqueur).",
+  "version": "1.0",
+  "date_creation": "2026-07-17",
+  "auteur": "Mllouk Soukaina",
+  "usage": "Jeu de test pour le mini-benchmark comparant deux approches d'orchestration (Jour 4). Chaque événement simule une sortie d'un agent qui doit déclencher une action du Superviseur. Le champ 'routage_attendu' sert de vérité terrain pour mesurer le taux de routage correct.",
+  "schema": {
+    "event_id": "identifiant unique de l'événement",
+    "etudiant_id": "identifiant synthétique de l'étudiant",
+    "agent_source": "agent qui émet l'événement",
+    "type_evenement": "nature de l'événement (mauvaise_note, bonne_note, examen_rate, question_hors_sujet, panne_agent, forte_charge, demande_recommandation)",
+    "matiere": "matière concernée",
+    "score": "score obtenu sur 20 (null si non applicable)",
+    "seuil_alerte": "seuil en dessous duquel une alerte doit être déclenchée",
+    "timestamp": "horodatage simulé",
+    "routage_attendu": "liste ordonnée des agents que le Superviseur doit réveiller (vérité terrain)",
+    "notes": "contexte additionnel pour l'annotateur"
+  },
+  "evenements": [
+    {"event_id": "EVT001", "etudiant_id": "ETU-1042", "agent_source": "Évaluateur", "type_evenement": "mauvaise_note", "matiere": "Trigonométrie", "score": 8, "seuil_alerte": 10, "timestamp": "2026-07-01T09:12:00", "routage_attendu": ["Analyste", "Conseiller"], "notes": "Cas nominal : score sous le seuil, doit déclencher analyse puis conseil"},
+    {"event_id": "EVT002", "etudiant_id": "ETU-1042", "agent_source": "Évaluateur", "type_evenement": "bonne_note", "matiere": "Trigonométrie", "score": 17, "seuil_alerte": 10, "timestamp": "2026-07-02T09:12:00", "routage_attendu": [], "notes": "Score au-dessus du seuil : aucune escalade nécessaire"},
+    {"event_id": "EVT003", "etudiant_id": "ETU-2087", "agent_source": "Concepteur", "type_evenement": "examen_rate", "matiere": "Algèbre linéaire", "score": 6, "seuil_alerte": 10, "timestamp": "2026-07-01T14:30:00", "routage_attendu": ["Analyste", "Conseiller", "Concepteur"], "notes": "Échec à un examen généré : re-déclenchement du Concepteur pour un nouvel examen ciblé après conseil"},
+    {"event_id": "EVT004", "etudiant_id": "ETU-3311", "agent_source": "Tuteur", "type_evenement": "question_hors_sujet", "matiere": "N/A", "score": null, "seuil_alerte": null, "timestamp": "2026-07-01T16:05:00", "routage_attendu": [], "notes": "Le Tuteur doit gérer seul, aucune escalade au Superviseur"},
+    {"event_id": "EVT005", "etudiant_id": "ETU-4456", "agent_source": "Diagnostiqueur", "type_evenement": "demande_recommandation", "matiere": "Physique", "score": 9, "seuil_alerte": 10, "timestamp": "2026-07-02T08:45:00", "routage_attendu": ["Conseiller"], "notes": "Diagnostic initial faible : recommandation directe sans passer par l'Analyste (pas d'historique)"},
+    {"event_id": "EVT006", "etudiant_id": "ETU-1042", "agent_source": "Évaluateur", "type_evenement": "panne_agent", "matiere": "Trigonométrie", "score": null, "seuil_alerte": 10, "timestamp": "2026-07-03T09:00:00", "routage_attendu": ["retry_Évaluateur", "fallback_Analyste"], "notes": "Simulation d'échec de l'agent Évaluateur : le Superviseur doit retenter puis fallback"},
+    {"event_id": "EVT007", "etudiant_id": "ETU-5502", "agent_source": "Évaluateur", "type_evenement": "mauvaise_note", "matiere": "Chimie", "score": 4, "seuil_alerte": 10, "timestamp": "2026-07-03T10:20:00", "routage_attendu": ["Analyste", "Conseiller"], "notes": "Score très faible : cas nominal renforcé"},
+    {"event_id": "EVT008", "etudiant_id": "ETU-5502", "agent_source": "Évaluateur", "type_evenement": "forte_charge", "matiere": "Multi-matières", "score": null, "seuil_alerte": null, "timestamp": "2026-07-03T10:21:00", "routage_attendu": ["Analyste", "Conseiller", "Concepteur", "Cartographe"], "notes": "Plusieurs événements quasi simultanés pour le même étudiant : teste la gestion de la concurrence sur l'état partagé"},
+    {"event_id": "EVT009", "etudiant_id": "ETU-6678", "agent_source": "Concepteur", "type_evenement": "examen_rate", "matiere": "SVT", "score": 11, "seuil_alerte": 10, "timestamp": "2026-07-04T11:00:00", "routage_attendu": [], "notes": "Score juste au-dessus du seuil malgré l'échec formel : cas limite pour tester la logique de seuil"},
+    {"event_id": "EVT010", "etudiant_id": "ETU-7789", "agent_source": "Diagnostiqueur", "type_evenement": "mauvaise_note", "matiere": "Anglais", "score": 5, "seuil_alerte": 10, "timestamp": "2026-07-04T13:40:00", "routage_attendu": ["Analyste", "Conseiller", "Cartographe"], "notes": "Score faible + demande explicite de carte mentale du chapitre"}
+  ]
+}
